@@ -1,0 +1,71 @@
+<%- include ("./partials/header.ejs") -%>
+
+<div class="welcomeDiv">
+  <a class="nameLinks" href="/<%=user._id%>">Welcome <%= user.username %></a>
+</div>
+
+<button onclick="redirect('/register')">Register a Dog</button>
+
+<h1>All Dogs</h1>
+<div id="dogList">
+  <% if (dogs.length > 0) { %> <% dogs.forEach((dog) => { %>
+  <div class="dogCard">
+    <h3>Name: <%=dog.name%></h3>
+    <p>Description: <%=dog.description%></p>
+    <% if (dog.adopted) { %>
+    <h4>Adopted</h4>
+    <% } else {%>
+    <button id="<%= dog._id%>" onclick="adopt('<%= dog._id%>')">Adopt</button>
+    <% }%>
+  </div>
+  <%}) }%>
+</div>
+
+<div id="modalOverlay">
+  <div id="messageBox">
+    <p id="message"></p>
+    <button id="messageBoxClose" onclick="closePopUp()">Close</button>
+  </div>
+</div>
+
+<script>
+  function redirect(path) {
+    window.location.href = path;
+  }
+
+  function closePopUp() {
+    document.getElementById("modalOverlay").style.display = "none";
+    document.body.classList.remove("modal-open");
+    window.location.href = "/dogs";
+  }
+
+  async function adopt(dogId) {
+    try {
+      const res = await fetch("/dogs", {
+        method: "PATCH",
+        body: JSON.stringify({ dog: dogId }),
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+      console.log(data);
+      if (data.error) {
+        const overlay = document.getElementById("modalOverlay");
+        const mess = document.getElementById("message");
+        const div = document.getElementById("messageBox");
+        div.style.borderColor = "red";
+        div.style.color = "red";
+        mess.textContent = data.error.description;
+        overlay.style.display = "block";
+        document.body.classList.add("modal-open");
+      } else {
+        const overlay = document.getElementById("modalOverlay");
+        const mess = document.getElementById("message");
+        mess.textContent = `Thank you for adopting ${data.updatedDog}!`;
+        overlay.style.display = "block";
+        document.body.classList.add("modal-open");
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  }
+</script>

@@ -1,0 +1,146 @@
+html {
+  background-color: #39e6d7;
+}
+
+nav {
+  padding: 10px;
+  display: flex;
+  width: 40%;
+  margin: 20px auto;
+  justify-content: space-evenly;
+}
+
+nav a {
+  font-size: 2rem;
+  text-decoration: none;
+  color: black;
+}
+
+nav a:hover {
+  color: #0058cc;
+}
+
+.welcomeDiv {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+}
+
+.welcomeDiv a {
+  font-size: 2.5rem;
+  text-decoration: none;
+  color: #0058cc;
+}
+
+button {
+  border: black 2px solid;
+  background-color: #39e6d7;
+  color: black;
+  border-radius: 3px;
+  font-size: 1.2rem;
+  padding: 10px 30px;
+}
+
+button:active {
+  background-color: #0058cc;
+}
+
+#modalOverlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+#messageBox {
+  position: fixed;
+  border: black 2px solid;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  padding: 10px;
+  width: 400px;
+  height: 150px;
+  font-size: 2rem;
+  background-color: white;
+  z-index: 1000;
+}
+
+#messageBoxClose {
+  position: absolute;
+  bottom: 10px;
+  right: 5px;
+  background-color: white;
+}
+
+#messageBoxClose:active {
+  background-color: #0058cc;
+}
+
+form {
+  border: 2px black solid;
+  width: 25%;
+  padding: 30px;
+  padding-top: 10px;
+  margin: 0px auto;
+}
+
+input,
+textarea {
+  display: block;
+  margin-bottom: 20px;
+}
+
+textarea {
+  width: 400px;
+  height: 100px;
+}
+
+input {
+  width: 250px;
+}
+
+.dogCard {
+  border: 2px black solid;
+  padding: 10px;
+  margin: 10px 20px;
+}
+
+h3,
+h4 {
+  height: 10px;
+  margin: 5px 0px;
+}
+
+#userLists {
+  display: flex;
+  justify-content: space-evenly;
+}
+.regDogList {
+  width: 30%;
+}
+
+.adoptDogList {
+  width: 30%;
+}
+
+#user {
+  text-align: center;
+}
+
+#userLists h2 {
+  text-align: center;
+}
+
+#regFilter,
+#regPag,
+#adoptPag {
+  padding-top: 5px;
+  display: flex;
+  justify-content: space-evenly;
+}

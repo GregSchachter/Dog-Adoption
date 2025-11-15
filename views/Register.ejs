@@ -1,0 +1,71 @@
+<%- include ("./partials/header.ejs") -%>
+
+<div class="welcomeDiv">
+  <a class="nameLinks" href="/<%=user._id%>">Welcome <%= user.username %></a>
+</div>
+
+<form>
+  <label for="name">Name</label>
+  <input type="text" placeholder="Name" name="name" />
+  <label for="description">Description</label>
+  <textarea type="text" placeholder="Description" name="description"></textarea>
+  <button type="submit">Register for Adoption</button>
+</form>
+
+<div id="modalOverlay">
+  <div id="messageBox">
+    <p id="message"></p>
+    <button id="messageBoxClose" onclick="closePopUp()">Close</button>
+  </div>
+</div>
+
+<script>
+  const form = document.querySelector("form");
+
+  function closePopUp() {
+    document.getElementById("modalOverlay").style.display = "none";
+    document.body.classList.remove("modal-open");
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = form.name.value;
+    const description = form.description.value;
+
+    try {
+      const res = await fetch("/register", {
+        method: "POST",
+        body: JSON.stringify({ name, description }),
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+      if (data.error) {
+        const overlay = document.getElementById("modalOverlay");
+        const mess = document.getElementById("message");
+        const div = document.getElementById("messageBox");
+        div.style.borderColor = "red";
+        div.style.color = "red";
+        mess.textContent = data.error.description;
+        overlay.style.display = "block";
+        document.body.classList.add("modal-open");
+        return;
+      }
+
+      const dogId = data.dog;
+      const patchRes = await fetch("/register", {
+        method: "PATCH",
+        body: JSON.stringify({ dog: dogId }),
+        headers: { "Content-Type": "application/json" },
+      });
+      const patchData = await patchRes.json();
+      console.log(patchData);
+
+      if (patchData) {
+        location.assign("/dogs");
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  });
+</script>

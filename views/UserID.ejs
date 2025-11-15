@@ -1,0 +1,110 @@
+<%- include ("./partials/header.ejs") -%>
+
+<div class="welcomeDiv">
+  <a class="nameLinks" href="/<%=user._id%>">Welcome <%= user.username %></a>
+</div>
+
+<h1 id="user"><%= name %></h1>
+
+<div id="userLists">
+  <div class="regDogList">
+    <h2>Registered Dogs</h2>
+    <div id="regFilter">
+      <button onclick="changeFilter('all')">Show All</button>
+      <button onclick="changeFilter('true')">Adopted</button>
+      <button onclick="changeFilter('false')">Not Adopted</button>
+    </div>
+    <% if (reg_dogs.length > 0) { %> <% reg_dogs.forEach((dog) => { %>
+    <div class="dogCard">
+      <h3>Name: <%=dog.name%></h3>
+      <p>Description: <%=dog.description%></p>
+      <% if (dog.adopted) { %>
+      <p>Adopted!</p>
+      <% } else {%>
+      <button id="<%= dog._id%>" onclick="remove('<%= dog._id%>')">
+        Remove Dog
+      </button>
+      <% }%>
+    </div>
+    <%}) }%>
+    <div id="regPag">
+      <button onclick="changePage('registered', -1)">Previous</button>
+      <button onclick="changePage('registered', 1)">Next</button>
+    </div>
+  </div>
+
+  <div class="adoptDogList">
+    <h2>Adopted Dogs</h2>
+    <% if (adopt_dogs.length > 0) { %> <% adopt_dogs.forEach((dog) => { %>
+    <div class="dogCard">
+      <h3>Name: <%=dog.name%></h3>
+      <p>Description: <%=dog.description%></p>
+    </div>
+    <%}) }%>
+    <div id="adoptPag">
+      <button onclick="changePage('adopted', -1)">Previous</button>
+      <button onclick="changePage('adopted', 1)">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalOverlay">
+  <div id="messageBox">
+    <p id="message"></p>
+    <button id="messageBoxClose" onclick="closePopUp()">Close</button>
+  </div>
+</div>
+
+<script>
+  function changePage(list, num) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const regPage = Number(urlParams.get("reg_page")) || 0;
+    const adoptPage = Number(urlParams.get("adopt_page")) || 0;
+    let newPage;
+
+    if (list === "registered") {
+      if (regPage === 0 && num === -1) newPage = 0;
+      else newPage = regPage + num;
+      urlParams.set("reg_page", newPage);
+    } else if (list === "adopted") {
+      if (adoptPage === 0 && num === -1) newPage = 0;
+      else newPage = adoptPage + num;
+      urlParams.set("adopt_page", newPage);
+    }
+
+    window.location.search = urlParams.toString();
+  }
+
+  function changeFilter(value) {
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (value === "all") urlParams.delete("adopted_filter");
+    else urlParams.set("adopted_filter", value);
+    window.location.search = urlParams.toString();
+  }
+
+  function closePopUp() {
+    document.getElementById("modalOverlay").style.display = "none";
+    document.body.classList.remove("modal-open");
+    window.location.reload(true);
+  }
+
+  async function remove(dogId) {
+    try {
+      const res = await fetch("/:id", {
+        method: "DELETE",
+        body: JSON.stringify({ dog: dogId }),
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+      console.log(data);
+      const overlay = document.getElementById("modalOverlay");
+      const mess = document.getElementById("message");
+      mess.textContent = `${data.deletedDog.name} has been removed from adoption list.`;
+      overlay.style.display = "block";
+      document.body.classList.add("modal-open");
+    } catch (err) {
+      console.log(err);
+    }
+  }
+</script>
